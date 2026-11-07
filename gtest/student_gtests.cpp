@@ -1,6 +1,7 @@
 #include <gtest/gtest.h>
 #include <sstream>
 #include "list.hpp"
+#include <string>
 
 using namespace std;
 using list::Node;
@@ -280,4 +281,148 @@ TEST(ListTests, LastSingle) {
     EXPECT_EQ(list::last(head), head);
 
     list::free(head);
+}
+
+
+TEST(ListTests, CompareNullEdges) {
+    Node* a = list::from_string("A");
+
+    EXPECT_LT(list::compare(nullptr, a), 0);
+    EXPECT_GT(list::compare(a, nullptr), 0);
+    EXPECT_EQ(list::compare(nullptr, nullptr), 0);
+
+    list::free(a);
+}
+
+TEST(ListTests, CompareNBoundaries) {
+    Node* a = list::from_string("AB");
+    Node* b = list::from_string("ABC");
+    Node* c = list::from_string("AX");
+
+    EXPECT_EQ(list::compare(a, b, 0), 0);
+    EXPECT_EQ(list::compare(a, b, 1), 0);
+    EXPECT_EQ(list::compare(a, b, 2), 0);
+    EXPECT_LT(list::compare(a, b, 3), 0);
+    EXPECT_GT(list::compare(b, a, 10), 0);
+    EXPECT_LT(list::compare(a, c, 2), 0);
+
+    EXPECT_LT(list::compare(nullptr, a, 1), 0);
+    EXPECT_EQ(list::compare(nullptr, a, 0), 0);
+
+    list::free(a);
+    list::free(b);
+    list::free(c);
+}
+
+TEST(ListTests, CopyIndependence) {
+    Node* original = list::from_string("ABC");
+    Node* duplicate = list::copy(original);
+
+    ASSERT_NE(duplicate, nullptr);
+
+    duplicate->data = 'Z';
+
+    EXPECT_EQ(original->data, 'A');
+    EXPECT_EQ(duplicate->data, 'Z');
+    EXPECT_EQ(list::length(original), 3);
+    EXPECT_EQ(list::length(duplicate), 3);
+
+    list::free(original);
+    list::free(duplicate);
+}
+
+TEST(ListTests, ReverseDeepCopy) {
+    Node* original = list::from_string("ABCD");
+    Node* reversed = list::reverse(original);
+
+    ASSERT_NE(reversed, nullptr);
+
+    EXPECT_EQ(list::length(reversed), 4);
+
+    for (Node* p = reversed; p != nullptr; p = p->next) {
+        for (Node* q = original; q != nullptr; q = q->next) {
+            EXPECT_NE(p, q);
+        }
+    }
+
+    EXPECT_EQ(original->data, 'A');
+    EXPECT_EQ(reversed->data, 'D');
+
+    list::free(original);
+    list::free(reversed);
+}
+
+TEST(ListTests, AppendDeepCopy) {
+    Node* a = list::from_string("AB");
+    Node* b = list::from_string("CD");
+    Node* result = list::append(a, b);
+
+    ASSERT_NE(result, nullptr);
+
+    EXPECT_EQ(list::length(result), 4);
+
+    for (Node* p = result; p != nullptr; p = p->next) {
+        for (Node* q = a; q != nullptr; q = q->next) {
+            EXPECT_NE(p, q);
+        }
+        for (Node* q = b; q != nullptr; q = q->next) {
+            EXPECT_NE(p, q);
+        }
+    }
+
+    EXPECT_EQ(a->data, 'A');
+    EXPECT_EQ(b->data, 'C');
+
+    list::free(a);
+    list::free(b);
+    list::free(result);
+}
+
+TEST(ListTests, FindCharLast) {
+    Node* head = list::from_string("ABCA");
+
+    EXPECT_EQ(list::find_char(head, 'C'), head->next->next);
+    EXPECT_EQ(list::find_char(head, 'A'), head);
+
+    Node* single = list::from_string("Z");
+    EXPECT_EQ(list::find_char(single, 'Z'), single);
+    EXPECT_EQ(list::find_char(single, 'A'), nullptr);
+
+    list::free(head);
+    list::free(single);
+}
+
+TEST(ListTests, FindListOverlap) {
+    Node* haystack = list::from_string("AAAAB");
+    Node* needle = list::from_string("AAB");
+
+    EXPECT_EQ(list::find_list(haystack, needle),
+              haystack->next->next);
+
+    Node* same = list::from_string("AAAAB");
+    EXPECT_EQ(list::find_list(haystack, same), haystack);
+
+    list::free(haystack);
+    list::free(needle);
+    list::free(same);
+}
+
+TEST(ListTests, LongList5000) {
+    std::string text(5000, 'A');
+
+    Node* head = list::from_string(text.c_str());
+    ASSERT_NE(head, nullptr);
+
+    EXPECT_EQ(list::length(head), 5000);
+
+    Node* copied = list::copy(head);
+    EXPECT_EQ(list::length(copied), 5000);
+    EXPECT_EQ(list::compare(head, copied), 0);
+
+    Node* reversed = list::reverse(head);
+    EXPECT_EQ(list::length(reversed), 5000);
+
+    list::free(head);
+    list::free(copied);
+    list::free(reversed);
 }
