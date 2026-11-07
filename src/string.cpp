@@ -2,6 +2,7 @@
 #include <string>
 #include <istream>
 #include <ostream>
+#include <iostream>
 
 String::String(const char* s) {
     head = list::from_string(s);
@@ -50,6 +51,7 @@ bool String::in_bounds(int index) const {
 
 char String::operator[](int index) const {
     if (!in_bounds(index)) {
+        std::cout << "Index out of bounds" << std::endl;
         return '\0';
     }
 
@@ -64,8 +66,12 @@ String String::reverse() const {
     return String(list::reverse(head));
 }
 
-int String::indexOf(char c) const {
-    list::Node* found = list::find_char(head, c);
+int String::indexOf(const String& s) const {
+    if (s.head == nullptr) {
+        return 0;
+    }
+
+    list::Node* found = list::find_list(head, s.head);
 
     if (found == nullptr) {
         return -1;
