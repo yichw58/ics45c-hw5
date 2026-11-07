@@ -51,7 +51,7 @@ bool String::in_bounds(int index) const {
 
 char String::operator[](int index) const {
     if (!in_bounds(index)) {
-        std::cout << "Index out of bounds" << std::endl;
+        std::cout << "ERROR: Index Out Of Bounds" << std::endl;
         return '\0';
     }
 

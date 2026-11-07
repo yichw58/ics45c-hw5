@@ -446,3 +446,28 @@ TEST(ListTests, FindListSingleAndEnd) {
     list::free(single);
     list::free(tooLong);
 }
+
+TEST(ListTests, ReverseSingleNode) {
+    Node* original = list::from_string("A");
+    Node* reversed = list::reverse(original);
+
+    ASSERT_NE(reversed, nullptr);
+    EXPECT_NE(reversed, original);
+    EXPECT_EQ(reversed->data, 'A');
+    EXPECT_EQ(reversed->next, nullptr);
+
+    list::free(original);
+    list::free(reversed);
+}
+
+TEST(ListTests, CompareNExactLength) {
+    Node* a = list::from_string("AB");
+    Node* b = list::from_string("ABC");
+
+    EXPECT_EQ(list::compare(a, b, 2), 0);
+    EXPECT_LT(list::compare(a, b, 3), 0);
+    EXPECT_GT(list::compare(b, a, 3), 0);
+
+    list::free(a);
+    list::free(b);
+}
