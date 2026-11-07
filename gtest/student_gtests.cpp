@@ -426,3 +426,23 @@ TEST(ListTests, LongList5000) {
     list::free(copied);
     list::free(reversed);
 }
+
+TEST(ListTests, FindListSingleAndEnd) {
+    Node* haystack = list::from_string("ABCDE");
+    Node* needle = list::from_string("DE");
+    Node* single = list::from_string("E");
+    Node* tooLong = list::from_string("ABCDEF");
+
+    EXPECT_EQ(list::find_list(haystack, needle),
+              haystack->next->next->next);
+
+    EXPECT_EQ(list::find_list(haystack, single),
+              list::last(haystack));
+
+    EXPECT_EQ(list::find_list(haystack, tooLong), nullptr);
+
+    list::free(haystack);
+    list::free(needle);
+    list::free(single);
+    list::free(tooLong);
+}
