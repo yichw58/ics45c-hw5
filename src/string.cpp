@@ -66,6 +66,16 @@ String String::reverse() const {
     return String(list::reverse(head));
 }
 
+int String::indexOf(char c) const {
+    list::Node* found = list::find_char(head, c);
+
+    if (found == nullptr) {
+        return -1;
+    }
+
+    return list::index(head, found);
+}
+
 int String::indexOf(const String& s) const {
     if (s.head == nullptr) {
         return 0;
@@ -78,17 +88,6 @@ int String::indexOf(const String& s) const {
     }
 
     return list::index(head, found);
-}
-
-int String::indexOf(const String& s) const {
-    list::Node* found = list::find_list(head, s.head);
-
-    if (found == nullptr) {
-        return -1;
-    }
-
-    return list::index(head, found);
-
 }
 
 bool String::operator==(const String& s) const {
