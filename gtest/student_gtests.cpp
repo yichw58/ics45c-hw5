@@ -471,3 +471,108 @@ TEST(ListTests, CompareNExactLength) {
     list::free(a);
     list::free(b);
 }
+
+
+TEST(ListTests, NthBoundary) {
+    Node* head = list::from_string("AB");
+
+    EXPECT_EQ(list::nth(head, 0), head);
+    EXPECT_EQ(list::nth(head, 1), head->next);
+    EXPECT_EQ(list::nth(head, 2), nullptr);
+
+    Node* one = list::from_string("Z");
+    EXPECT_EQ(list::nth(one, 0), one);
+    EXPECT_EQ(list::nth(one, 1), nullptr);
+
+    list::free(head);
+    list::free(one);
+}
+
+TEST(ListTests, CompareNFirstDifference) {
+    Node* a = list::from_string("ABCDE");
+    Node* b = list::from_string("ABCDZ");
+
+    EXPECT_EQ(list::compare(a, b, 4), 0);
+    EXPECT_LT(list::compare(a, b, 5), 0);
+    EXPECT_LT(list::compare(a, b, 10), 0);
+    EXPECT_GT(list::compare(b, a, 5), 0);
+
+    list::free(a);
+    list::free(b);
+}
+
+TEST(ListTests, FindListRepeatedPrefix) {
+    Node* h = list::from_string("AAAAAAB");
+    Node* n = list::from_string("AAAB");
+
+    EXPECT_EQ(list::find_list(h, n),
+              list::nth(h, 3));
+
+    Node* missing = list::from_string("AAAC");
+    EXPECT_EQ(list::find_list(h, missing), nullptr);
+
+    list::free(h);
+    list::free(n);
+    list::free(missing);
+}
+
+TEST(ListTests, AppendSameInput) {
+    Node* original = list::from_string("ABC");
+    Node* result = list::append(original, original);
+
+    ASSERT_NE(result, nullptr);
+    EXPECT_EQ(list::length(result), 6);
+
+    Node* expected = list::from_string("ABCABC");
+    EXPECT_EQ(list::compare(result, expected), 0);
+
+    for (Node* p = result; p != nullptr; p = p->next) {
+        for (Node* q = original; q != nullptr; q = q->next) {
+            EXPECT_NE(p, q);
+        }
+    }
+
+    EXPECT_EQ(list::length(original), 3);
+
+    list::free(original);
+    list::free(result);
+    list::free(expected);
+}
+
+TEST(ListTests, LongListDifferentCharacters) {
+    std::string text(5000, 'A');
+    text[0] = 'B';
+    text[2499] = 'C';
+    text[4999] = 'D';
+
+    Node* head = list::from_string(text.c_str());
+    ASSERT_NE(head, nullptr);
+
+    EXPECT_EQ(list::length(head), 5000);
+    EXPECT_EQ(list::nth(head, 0)->data, 'B');
+    EXPECT_EQ(list::nth(head, 2499)->data, 'C');
+    EXPECT_EQ(list::nth(head, 4999)->data, 'D');
+    EXPECT_EQ(list::last(head)->data, 'D');
+
+    Node* reversed = list::reverse(head);
+    ASSERT_NE(reversed, nullptr);
+
+    EXPECT_EQ(list::nth(reversed, 0)->data, 'D');
+    EXPECT_EQ(list::nth(reversed, 2500)->data, 'C');
+    EXPECT_EQ(list::last(reversed)->data, 'B');
+
+    list::free(head);
+    list::free(reversed);
+}
+
+TEST(ListTests, PrintLongAndPunctuation) {
+    std::string text = "Hello, World! 123 @#$";
+    Node* head = list::from_string(text.c_str());
+
+    std::ostringstream out;
+    list::print(out, head);
+
+    EXPECT_EQ(out.str(), text);
+
+    list::free(head);
+}
